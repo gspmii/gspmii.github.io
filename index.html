@@ -774,8 +774,36 @@ body.logged-in #gspmiiConfidentialRibbon{display:flex}
 }
 </style>
 
+
+<style id="gspmii-top-progress-style">
+#gspmiiTopProgress{position:fixed;top:0;left:0;width:100%;height:3px;z-index:100001;pointer-events:none;opacity:0;transition:opacity .18s ease}
+#gspmiiTopProgress.is-active{opacity:1}
+#gspmiiTopProgressBar{height:100%;width:0;background:linear-gradient(90deg,#fff 0%,#f1bd4e 65%,#fff 100%);box-shadow:0 0 8px rgba(255,255,255,.75);transition:width .24s ease}
+@media(prefers-reduced-motion:reduce){#gspmiiTopProgressBar{transition:none}#gspmiiTopProgress{transition:none}}
+</style>
 </head>
 <body>
+<div id="gspmiiTopProgress" aria-hidden="true"><div id="gspmiiTopProgressBar"></div></div>
+<script id="gspmii-top-progress-script">
+(()=>{
+ const root=document.getElementById('gspmiiTopProgress');
+ const bar=document.getElementById('gspmiiTopProgressBar');
+ if(!root||!bar)return;
+ let timer=null,finishTimer=null,level=0;
+ window.gspmiiTopProgressStart=()=>{
+  clearInterval(timer);clearTimeout(finishTimer);level=8;bar.style.width=level+'%';root.classList.add('is-active');
+  timer=setInterval(()=>{level=Math.min(90,level+(level<45?9:level<72?4:1));bar.style.width=level+'%';if(level>=90)clearInterval(timer)},180);
+ };
+ window.gspmiiTopProgressDone=()=>{
+  clearInterval(timer);level=100;bar.style.width='100%';
+  finishTimer=setTimeout(()=>{root.classList.remove('is-active');setTimeout(()=>{if(!root.classList.contains('is-active'))bar.style.width='0%'},200)},180);
+ };
+ window.gspmiiTopProgressStart();
+ if(document.readyState==='complete')window.gspmiiTopProgressDone();
+ else window.addEventListener('load',window.gspmiiTopProgressDone,{once:true});
+})();
+</script>
+
 <header class="topbar">
   <div class="head">
     <div class="brand">
@@ -918,7 +946,6 @@ body.logged-in #gspmiiConfidentialRibbon{display:flex}
     <button data-p="agenda"><span class="menu-icon">▦</span><span><b>Kalender & Agenda</b><small>Jadwal kegiatan organisasi</small></span><i>›</i></button>
     <button data-p="news"><span class="menu-icon">▣</span><span><b>Berita & Dokumentasi</b><small>Kabar dan dokumentasi kegiatan</small></span><i>›</i></button>
     <button data-p="documents"><span class="menu-icon">▧</span><span><b>Pusat Dokumen</b><small>Arsip dan dokumen organisasi</small></span><i>›</i></button>
-    <button data-p="forum"><span class="menu-icon">☷</span><span><b>Forum Diskusi</b><small>Ruang diskusi antaranggota</small></span><i>›</i></button>
     <button data-p="complaints"><span class="menu-icon">⚑</span><span><b>Layanan Pengaduan</b><small>Sampaikan laporan anggota</small></span><i>›</i></button>
     <button data-p="aspirations"><span class="menu-icon">✉</span><span><b>Kotak Aspirasi</b><small>Masukan dan usulan anggota</small></span><i>›</i></button>
     <button data-p="notifications"><span class="menu-icon">♧</span><span><b>Notifikasi</b><small>Pemberitahuan portal</small></span><i>›</i></button>
@@ -1088,7 +1115,6 @@ body.logged-in #gspmiiConfidentialRibbon{display:flex}
 })();</script>
   </div></section>
   <section id="p-dues" class="page hidden"><div class="grid"><div class="card span12" id="kasTransparencyPanel"><h2>Transparansi Keuangan Organisasi</h2><p class="sub">Pengurus dapat melihat ringkasan kas. Rincian arus kas dan pencatatan hanya tersedia bagi Bendahara dan Pemilik Portal.</p><div class="stats-row"><div class="stat"><b id="kasMasuk">Rp0</b><span>Total Dana Masuk</span></div><div class="stat"><b id="kasKeluar">Rp0</b><span>Total Dana Keluar</span></div><div class="stat"><b id="kasSaldo">Rp0</b><span>Saldo Kas Saat Ini</span></div></div><div id="kasDetailedPanel"><div class="notice" id="kasOpeningInfo">Saldo awal: Rp0</div></div></div><div class="card span12 hidden" id="kasEntryPanel"><h3>Catat Transaksi Kas</h3><p class="sub">Bendahara dan Pemilik Portal dapat mencatat dana masuk maupun dana keluar. Koreksi dilakukan dengan transaksi penyesuaian agar riwayat tetap transparan.</p><form id="duesForm"><div class="row"><div class="field"><label>Jenis transaksi</label><select id="kasJenis" required><option value="masuk">Dana Masuk</option><option value="keluar">Dana Keluar</option></select></div><div class="field"><label>Kategori</label><select id="kasKategori"><option>Iuran Anggota</option><option>Donasi</option><option>Kas Organisasi</option><option>Kegiatan</option><option>Operasional</option><option>Bantuan Anggota</option><option>Administrasi</option><option>Penyesuaian</option><option>Lainnya</option></select></div></div><div class="field"><label>Uraian transaksi</label><input id="kasUraian" required maxlength="180" placeholder="Contoh: Iuran anggota November 2026 / konsumsi rapat"></div><div class="row"><div class="field"><label>Nominal (Rp)</label><input id="duesAmount" type="number" min="1" step="1" required></div><div class="field"><label>Tanggal transaksi</label><input id="duesDate" type="date" required></div></div><div class="field"><label>Metode</label><select id="duesMethod"><option>Tunai</option><option>Transfer</option><option>QRIS</option><option>Lainnya</option></select></div><button class="btn">Simpan Transaksi</button></form></div><div class="card span12"><div class="dues-monitor"><div class="dues-monitor-head"><div><div class="userrole">IURAN ORGANISASI</div><h3>Monitoring Iuran Bulanan</h3><p class="sub" style="margin:4px 0 0">Iuran tetap Rp54.000 per anggota setiap bulan.</p></div></div><div class="dues-filter"><div class="field"><label for="memberDuesMonth">Bulan</label><select id="memberDuesMonth"></select></div><div class="field"><label for="memberDuesYear">Tahun</label><select id="memberDuesYear"></select></div><div class="field dues-search"><label for="memberDuesSearch">Cari anggota / pengurus</label><input id="memberDuesSearch" type="search" placeholder="Ketik nama anggota..."></div><button type="button" class="btn" id="memberDuesRefresh">Tampilkan</button></div><div class="actions dues-manager-actions hidden" id="memberDuesManagerActions"><span class="sub">Centang kotak pada kolom terakhir untuk mencatat pembayaran. Khusus Bendahara dan Pemilik Portal.</span></div><div class="tablewrap"><div id="memberDuesRows" class="empty">Memuat monitoring iuran...</div></div><h4 class="dues-payment-title">Status Pembayaran</h4><div class="dues-summary"><div><small>Total Anggota</small><b id="memberDuesTotal">0</b></div><div class="paid"><small>Sudah Bayar</small><b id="memberDuesPaid">0</b></div><div class="unpaid"><small>Belum Bayar</small><b id="memberDuesUnpaid">0</b></div><div><small>Total Iuran Diterima</small><b id="memberDuesIncome">Rp0</b></div></div><p class="dues-note">Status pembayaran ditampilkan kepada seluruh anggota yang disetujui. Data pribadi seperti nomor rekening tidak ditampilkan.</p><div id="memberDuesMsg" class="message hidden"></div></div></div><div class="card span12 hidden" id="kasOwnerPanel"><h3>Pengaturan Saldo Awal — Admin Pemilik</h3><p class="sub">Hanya akun pemilik portal yang dapat mengatur saldo awal. Pengaturan ini tidak menghapus transaksi masuk dan keluar yang sudah tercatat.</p><form id="kasOpeningForm"><div class="field"><label>Saldo awal (Rp)</label><input id="kasOpeningAmount" type="number" min="0" step="1" required></div><button class="btn alt">Simpan Saldo Awal</button></form></div></div></section>
-  <section id="p-forum" class="page hidden"><div class="grid"><div class="card span6"><h2>Mulai Diskusi</h2><form id="forumForm"><div class="field"><label>Topik diskusi</label><input id="fTitle" required maxlength="160"></div><div class="field"><label>Isi diskusi</label><textarea id="fBody" required minlength="5" rows="5"></textarea></div><button class="btn">Terbitkan Diskusi</button></form></div><div class="card span12"><h2>Forum Diskusi Anggota</h2><p class="sub">Ruang bertukar gagasan dengan saling menghormati dan menjaga kerahasiaan informasi.</p><div id="forumRows">Memuat...</div></div></div></section>
   <section id="p-news" class="page hidden"><div class="grid"><div class="card span6 admin"><h2>Terbitkan Berita / Dokumentasi</h2><form id="newsForm"><div class="field"><label>Judul</label><input id="nTitle" required></div><div class="field"><label>Ringkasan</label><textarea id="nSummary"></textarea></div><div class="field"><label>Isi berita</label><textarea id="nBody" rows="5"></textarea></div><div class="field"><label>Tautan foto / dokumentasi (opsional)</label><input id="nImage" type="url"></div><button class="btn">Terbitkan</button></form></div><div class="card span12"><h2>Berita & Dokumentasi</h2><div id="newsRows">Memuat...</div></div></div></section>
   <section id="p-notifications" class="page hidden"><div class="card"><div class="row" style="align-items:center;justify-content:space-between"><div><h2>Notifikasi Otomatis</h2><p class="sub">Pemberitahuan agenda baru dan perkembangan layanan anggota.</p></div><button id="readAllNotifications" class="btn alt">Tandai semua dibaca</button></div><div id="notificationRows">Memuat...</div></div></section>
   <section id="p-export" class="page hidden"><div class="card"><h2>Ekspor Excel</h2><p class="sub">Unduh data anggota CSV yang dapat dibuka di Microsoft Excel.</p><button id="export" class="btn">Unduh CSV</button><div class="notice">Data NIK adalah data pribadi. Jaga kerahasiaannya.</div></div></section>
@@ -1147,7 +1173,7 @@ body.logged-in #gspmiiConfidentialRibbon{display:flex}
   <button data-p="directory"><span class="menu-icon">♧</span>Direktori Anggota</button><button data-p="members" class="admin hidden"><span class="menu-icon">▤</span>Data Anggota</button><button data-p="verify" class="admin hidden"><span class="menu-icon">✓</span>Verifikasi</button>
   <button data-p="card"><span class="menu-icon">▣</span>Kartu Digital</button><button data-p="agenda"><span class="menu-icon">▦</span>Kalender & Agenda</button>
   <button data-p="complaints"><span class="menu-icon">⚑</span>Layanan Pengaduan</button><button data-p="documents"><span class="menu-icon">▧</span>Pusat Dokumen</button>
-  <button data-p="dues"><span class="menu-icon">Rp</span>Transparansi Keuangan</button><button data-p="forum"><span class="menu-icon">☷</span>Forum Diskusi</button>
+  <button data-p="dues"><span class="menu-icon">Rp</span>Transparansi Keuangan</button>
   <button data-p="news"><span class="menu-icon">▣</span>Berita & Dokumentasi</button><button data-p="notifications"><span class="menu-icon">♧</span>Notifikasi</button>
   <button data-p="access" class="admin hidden"><span class="menu-icon">⚙</span>Hak Akses</button>
 </div>
@@ -1161,7 +1187,7 @@ const langText={
  id:{
   brandSub:"Gabungan Serikat Pekerja Manufaktur Independen Indonesia",
   menuGroups:["MENU UTAMA","ADMINISTRASI KEANGGOTAAN","LAYANAN & INFORMASI","KEUANGAN & PENGELOLAAN","PENGUATAN & PERLINDUNGAN","HAK AKSES"],
-  menus:[["Beranda","Ringkasan portal dan aktivitas"],["Profil Saya","Informasi akun dan keanggotaan"],["E-KTA","Kartu identitas digital anggota"],["Direktori Anggota","Kenali rekan seperjuangan"],["Verifikasi","Periksa pendaftaran anggota"],["Data Anggota","Kelola data keanggotaan"],["Kalender & Agenda","Jadwal kegiatan organisasi"],["Berita & Dokumentasi","Kabar dan dokumentasi kegiatan"],["Pusat Dokumen","Arsip dan dokumen organisasi"],["Forum Diskusi","Ruang diskusi antaranggota"],["Layanan Pengaduan","Sampaikan laporan anggota"],["Kotak Aspirasi","Masukan dan usulan anggota"],["Notifikasi","Pemberitahuan portal"],["Keuangan","Pengelolaan kas dan iuran"],["Kalkulator Hak Pekerja","Simulasi estimasi hak ketenagakerjaan"],["Pusat Regulasi","Referensi aturan ketenagakerjaan"],["Pendidikan Serikat","Materi dan dokumentasi pendidikan"],["Edukasi Hak Pekerja","Pelajari hak dan perlindungan kerja"],["Lokasi Kantor DPC","Alamat dan petunjuk arah kantor DPC"],["Hak Akses (Pemilik Portal)","Pengaturan peran dan kewenangan"]],
+  menus:[["Beranda","Ringkasan portal dan aktivitas"],["Profil Saya","Informasi akun dan keanggotaan"],["E-KTA","Kartu identitas digital anggota"],["Direktori Anggota","Kenali rekan seperjuangan"],["Verifikasi","Periksa pendaftaran anggota"],["Data Anggota","Kelola data keanggotaan"],["Kalender & Agenda","Jadwal kegiatan organisasi"],["Berita & Dokumentasi","Kabar dan dokumentasi kegiatan"],["Pusat Dokumen","Arsip dan dokumen organisasi"],["Layanan Pengaduan","Sampaikan laporan anggota"],["Kotak Aspirasi","Masukan dan usulan anggota"],["Notifikasi","Pemberitahuan portal"],["Keuangan","Pengelolaan kas dan iuran"],["Kalkulator Hak Pekerja","Simulasi estimasi hak ketenagakerjaan"],["Pusat Regulasi","Referensi aturan ketenagakerjaan"],["Pendidikan Serikat","Materi dan dokumentasi pendidikan"],["Edukasi Hak Pekerja","Pelajari hak dan perlindungan kerja"],["Lokasi Kantor DPC","Alamat dan petunjuk arah kantor DPC"],["Hak Akses (Pemilik Portal)","Pengaturan peran dan kewenangan"]],
   settings:"Pengaturan",language:"Bahasa",themeLight:"Aktifkan mode terang",themeDark:"Aktifkan mode gelap"
  },
  en:{
@@ -1175,7 +1201,7 @@ function applyLanguage(code){
  const t=langText[code]||langText.id;
  const groups=[...document.querySelectorAll("#nav .menu-group-title")];
  groups.forEach((el,i)=>{if(t.menuGroups[i])el.textContent=t.menuGroups[i]});
- const order=["home","profile","card","directory","verify","members","agenda","news","documents","forum","complaints","aspirations","notifications","dues","rights","regulations","academy","education","dpc","access"];
+ const order=["home","profile","card","directory","verify","members","agenda","news","documents","complaints","aspirations","notifications","dues","rights","regulations","academy","education","dpc","access"];
  order.forEach((key,i)=>{
   document.querySelectorAll(`#nav [data-p="${key}"],#mobileMenu [data-p="${key}"]`).forEach(btn=>{
    const title=btn.querySelector("b")||btn.childNodes[btn.childNodes.length-1];
@@ -1218,15 +1244,16 @@ function auth(mode="loginForm"){$("loginSolidarity").classList.toggle("hidden",m
 $("settingTheme").onclick=()=>{setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");$("themeDescription").textContent=document.documentElement.dataset.theme==="dark"?"Mode gelap aktif":"Mode terang aktif"};
 $("settingPassword").onclick=async()=>{const pw=prompt("Masukkan kata sandi baru (minimal 8 karakter):");if(!pw)return;if(pw.length<8){alert("Kata sandi minimal 8 karakter.");return}const {error}=await db.auth.updateUser({password:pw});if(error)alert("Gagal mengubah kata sandi: "+error.message);else alert("Kata sandi berhasil diperbarui.")};
 if($("loginTab"))$("loginTab").onclick=()=>auth();$("registerTab").onclick=()=>auth("registerForm");$("forgot").onclick=()=>{$("resetEmail").value=$("email").value;auth("resetForm")};$("backLogin").onclick=()=>auth();
-function _pageNow(p){if(p==="dues"&&(!user||!me||(me.status_verifikasi!=="disetujui"&&user.id!==GSPMII_OWNER_UID))){alert("Monitoring iuran hanya dapat dilihat anggota yang sudah disetujui.");p="home"}document.body.dataset.page=p;if(p==="notifications"){loadNotifications().catch(e=>featureError("notificationRows",e));}if(p==="access"){if(user?.id!==GSPMII_OWNER_UID){alert("Akses khusus pemilik portal.");page("home");return}loadAccessMembers().catch(e=>message($("accessMsg"),"Gagal memuat data anggota: "+e.message,true));}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!=="p-"+p));document.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("active",x.dataset.p===p));$("mobileMenu").classList.add("hidden");if(p==="directory"){loadDirectory().catch(e=>message($("appMsg"),"Direktori belum dapat dimuat: "+e.message,true));startDirectoryLiveRefresh()}else{stopDirectoryLiveRefresh()}if(p==="card"){drawCard().then(()=>renderMemberQr()).catch(e=>message($("appMsg"),"Gagal memuat E-KTA: "+e.message,true))}if(p==="complaints")loadComplaints().catch(e=>featureError("complaintRows",e));if(p==="dues"){loadDues().catch(e=>featureError("kasOpeningInfo",e));loadMemberDues().catch(e=>message($("memberDuesMsg"),"Monitoring iuran belum dapat dimuat: "+e.message,true));}if(p==="forum")loadForum().catch(e=>featureError("forumRows",e));if(p==="news")loadNews().catch(e=>featureError("newsRows",e));if(p==="notifications")loadNotifications().catch(e=>featureError("notificationRows",e));const activePage=document.getElementById("p-"+p);if(activePage&&p!=="home"&&!activePage.querySelector(".page-backbar")){const bar=document.createElement("div");bar.className="page-backbar";bar.innerHTML='<button type="button" class="page-back-button" data-page-back>← Kembali</button><span>GSPMII · Portal Anggota</span>';activePage.insertBefore(bar,activePage.firstChild);}}
+function _pageNow(p){if(p==="dues"&&(!user||!me||(me.status_verifikasi!=="disetujui"&&user.id!==GSPMII_OWNER_UID))){alert("Monitoring iuran hanya dapat dilihat anggota yang sudah disetujui.");p="home"}document.body.dataset.page=p;if(p==="notifications"){loadNotifications().catch(e=>featureError("notificationRows",e));}if(p==="access"){if(user?.id!==GSPMII_OWNER_UID){alert("Akses khusus pemilik portal.");page("home");return}loadAccessMembers().catch(e=>message($("accessMsg"),"Gagal memuat data anggota: "+e.message,true));}document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!=="p-"+p));document.querySelectorAll("[data-p]").forEach(x=>x.classList.toggle("active",x.dataset.p===p));$("mobileMenu").classList.add("hidden");if(p==="directory"){loadDirectory().catch(e=>message($("appMsg"),"Direktori belum dapat dimuat: "+e.message,true));startDirectoryLiveRefresh()}else{stopDirectoryLiveRefresh()}if(p==="card"){drawCard().then(()=>renderMemberQr()).catch(e=>message($("appMsg"),"Gagal memuat E-KTA: "+e.message,true))}if(p==="complaints")loadComplaints().catch(e=>featureError("complaintRows",e));if(p==="dues"){loadDues().catch(e=>featureError("kasOpeningInfo",e));loadMemberDues().catch(e=>message($("memberDuesMsg"),"Monitoring iuran belum dapat dimuat: "+e.message,true));}if(p==="news")loadNews().catch(e=>featureError("newsRows",e));if(p==="notifications")loadNotifications().catch(e=>featureError("notificationRows",e));const activePage=document.getElementById("p-"+p);if(activePage&&p!=="home"&&!activePage.querySelector(".page-backbar")){const bar=document.createElement("div");bar.className="page-backbar";bar.innerHTML='<button type="button" class="page-back-button" data-page-back>← Kembali</button><span>GSPMII · Portal Anggota</span>';activePage.insertBefore(bar,activePage.firstChild);}}
 
 let gspmiiPageHistory=[];
 function page(p,fromBack=false){
  const current=document.body.dataset.page||"home";
  if(!fromBack&&p!==current&&p!=="home"){gspmiiPageHistory.push(current);if(gspmiiPageHistory.length>30)gspmiiPageHistory.shift();}
  const loader=document.getElementById("gspmiiPageLoader");
+ if(window.gspmiiTopProgressStart)window.gspmiiTopProgressStart();
  if(loader){loader.classList.add("show");loader.setAttribute("aria-hidden","false");}
- window.setTimeout(()=>{try{_pageNow(p);if(p==="dpc"){if(user?.id===GSPMII_OWNER_UID)$("dpcMapAdmin")?.classList.remove("hidden");loadDpcMaps();}}finally{if(loader){loader.classList.remove("show");loader.setAttribute("aria-hidden","true");}window.scrollTo({top:0,behavior:"smooth"});}},550);
+ window.setTimeout(()=>{try{_pageNow(p);if(p==="dpc"){if(user?.id===GSPMII_OWNER_UID)$("dpcMapAdmin")?.classList.remove("hidden");loadDpcMaps();}}finally{if(loader){loader.classList.remove("show");loader.setAttribute("aria-hidden","true");}if(window.gspmiiTopProgressDone)window.gspmiiTopProgressDone();window.scrollTo({top:0,behavior:"smooth"});}},550);
 }
 document.addEventListener("click",e=>{const back=e.target.closest("[data-page-back]");if(!back)return;const previous=gspmiiPageHistory.pop()||"home";page(previous,true);});
 
@@ -1788,39 +1815,6 @@ $("memberDuesSave")?.addEventListener("click",async()=>{
  }catch(e){message($("memberDuesMsg"),"Gagal menyimpan iuran: "+e.message,true)}finally{btn.disabled=false;btn.textContent="Simpan Perubahan";}
 });
 
-async function loadForum(){
-  const {data,error}=await db.from("gspmii_forum").select("*").order("created_at",{ascending:false});
-  if(error)throw error;
-  const topics=data||[];
-  const authorIds=[...new Set(topics.map(x=>x.user_id).filter(Boolean))];
-  const replyRows=[];
-  const repliesByTopic={};
-  for(const x of topics){
-    const {data:r,error:replyError}=await db.from("gspmii_forum_balasan").select("isi,created_at,user_id").eq("topik_id",x.id).order("created_at");
-    if(replyError)throw replyError;
-    repliesByTopic[x.id]=r||[];
-    (r||[]).forEach(y=>replyRows.push(y));
-  }
-  const allIds=[...new Set([...authorIds,...replyRows.map(x=>x.user_id).filter(Boolean)])];
-  let nameById={};
-  if(allIds.length){
-    const {data:names,error:nameError}=await db.rpc("gspmii_forum_author_names",{p_user_ids:allIds});
-    if(nameError)throw new Error("Nama pengirim forum belum bisa dimuat. Jalankan SQL PERBAIKAN_NAMA_FORUM_GSPMII.sql terlebih dahulu. Detail: "+nameError.message);
-    (names||[]).forEach(n=>{nameById[n.user_id]=n.nama_lengkap});
-  }
-  $("forumRows").innerHTML=topics.map(x=>{
-    const author=esc(nameById[x.user_id]||"Anggota");
-    const when=new Date(x.created_at).toLocaleString("id-ID");
-    return `<article class="item forum-topic"><div class="forum-author"><b>${author}</b><small>Memulai diskusi · ${when}</small></div><h3>${esc(x.judul)}</h3><div class="forum-body">${esc(x.isi).replace(/\\n/g,"<br>")}</div><div class="forum-replies" id="replies-${x.id}"></div><button class="btn alt" data-reply="${x.id}">Balas</button></article>`;
-  }).join("")||'<div class="empty">Belum ada topik diskusi.</div>';
-  for(const x of topics){
-    const r=repliesByTopic[x.id]||[];
-    const target=$("replies-"+x.id);
-    if(target)target.innerHTML=r.map(y=>`<div class="forum-reply"><b>${esc(nameById[y.user_id]||"Anggota")}</b><small>${new Date(y.created_at).toLocaleString("id-ID")}</small><p>${esc(y.isi)}</p></div>`).join("")+`<form data-reply-form="${x.id}" class="feature-actions"><input name="reply" placeholder="Tulis balasan" required><button class="btn">Kirim</button></form>`;
-  }
-}
-$("forumForm").onsubmit=async e=>{e.preventDefault();const {error}=await db.from("gspmii_forum").insert({user_id:user.id,judul:$("fTitle").value.trim(),isi:$("fBody").value.trim()});if(error){alert(error.message);return}e.target.reset();await loadForum()};
-$("forumRows").onsubmit=async e=>{const form=e.target.closest("form[data-reply-form]");if(!form)return;e.preventDefault();const {error}=await db.from("gspmii_forum_balasan").insert({topik_id:form.dataset.replyForm,user_id:user.id,isi:form.elements.reply.value.trim()});if(error){alert(error.message);return}await loadForum()};
 async function loadNews(){let {data,error}=await db.from("gspmii_berita").select("*").order("created_at",{ascending:false});if(error)throw error;$("newsRows").innerHTML=(data||[]).map(x=>itemCard(x.judul,(x.ringkasan||"")+"\n"+(x.isi||""),new Date(x.created_at).toLocaleString("id-ID"),x.url_gambar?`<a href="${esc(x.url_gambar)}" target="_blank" rel="noopener">Lihat dokumentasi ↗</a>`:"")).join("")||'<div class="empty">Belum ada berita atau dokumentasi.</div>'}
 $("newsForm").onsubmit=async e=>{e.preventDefault();if($("nImage").value.trim()&&!/^https:\/\//i.test($("nImage").value.trim())){alert("Tautan dokumentasi harus menggunakan HTTPS.");return}const {error}=await db.from("gspmii_berita").insert({judul:$("nTitle").value.trim(),ringkasan:$("nSummary").value.trim(),isi:$("nBody").value.trim(),url_gambar:$("nImage").value.trim()||null,created_by:user.id});if(error){alert(error.message);return}e.target.reset();await loadNews();alert("Berita berhasil diterbitkan.")};
 let gspmiiNotifChannel=null,gspmiiLastNotifId=null,gspmiiAudioReady=false,gspmiiAudioContext=null;

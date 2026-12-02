@@ -1442,7 +1442,7 @@ async function loadNewApplications(){
           <button class="btn alt" type="button" data-app-file="${esc(x.id)}" data-file-kind="foto">Lihat Pas Foto</button>
           <button class="btn alt" type="button" data-app-file="${esc(x.id)}" data-file-kind="bukti">Lihat Bukti Bayar</button>
           <button class="btn" type="button" data-app-pdf="${esc(x.id)}">Unduh PDF Berkas</button>
-        `:`<span class="notice">Dokumen pribadi hanya dapat diakses Pemilik Portal. Pengurus dapat memeriksa data dan memutuskan pendaftaran.</span>`}
+        `:``}
       </div>
       ${pending?`<div class="actions" style="margin-top:10px">${x.status==="menunggu_verifikasi"?`<button class="btn" type="button" data-app-approve="${esc(x.id)}">Setujui Pendaftaran</button><button class="btn red" type="button" data-app-reject="${esc(x.id)}">Tolak Pendaftaran</button>`:`<button class="btn" type="button" data-old-member-approve="${esc(x.id)}">Aktifkan Anggota Lama</button><span class="notice">Aktivasi hanya berhasil jika akun sudah terhubung dengan data anggota yang berstatus disetujui.</span>`}</div>`:""}
     </article>`;

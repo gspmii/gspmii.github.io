@@ -1253,7 +1253,7 @@ function page(p,fromBack=false){
  const loader=document.getElementById("gspmiiPageLoader");
  if(window.gspmiiTopProgressStart)window.gspmiiTopProgressStart();
  if(loader){loader.classList.add("show");loader.setAttribute("aria-hidden","false");}
- window.setTimeout(()=>{try{_pageNow(p);if(p==="dpc"){if(user?.id===GSPMII_OWNER_UID)$("dpcMapAdmin")?.classList.remove("hidden");loadDpcMaps();}}finally{if(loader){loader.classList.remove("show");loader.setAttribute("aria-hidden","true");}if(window.gspmiiTopProgressDone)window.gspmiiTopProgressDone();window.scrollTo({top:0,behavior:"smooth"});}},550);
+ window.setTimeout(()=>{try{_pageNow(p);if(p==="dpc"){if(user?.id===GSPMII_OWNER_UID)$("dpcMapAdmin")?.classList.remove("hidden");loadDpcMaps();}}finally{if(loader){loader.classList.remove("show");loader.setAttribute("aria-hidden","true");}if(window.gspmiiTopProgressDone)window.gspmiiTopProgressDone();if(p==="home"){window.scrollTo({top:0,behavior:"smooth"});}else{const targetPage=document.getElementById("p-"+p);if(targetPage){requestAnimationFrame(()=>targetPage.scrollIntoView({behavior:"smooth",block:"start"}));}}}},550);
 }
 document.addEventListener("click",e=>{const back=e.target.closest("[data-page-back]");if(!back)return;const previous=gspmiiPageHistory.pop()||"home";page(previous,true);});
 

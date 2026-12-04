@@ -900,7 +900,7 @@ body.logged-in #gspmiiConfidentialRibbon{display:flex}
       </form>
     </div>
     <form id="resetForm" class="hidden"><div class="field"><label for="resetEmail">Email akun</label><input id="resetEmail" type="email" required></div><button class="btn" type="submit">Kirim tautan reset</button> <button class="btn alt" type="button" id="backLogin">Kembali</button></form>
-    <form id="newPassForm" class="hidden"><div class="field"><label for="newPass">Kata sandi baru</label><input id="newPass" type="password" minlength="8" required></div><div class="field"><label for="newPass2">Ulangi kata sandi</label><input id="newPass2" type="password" minlength="8" required></div><button class="btn" type="submit">Simpan kata sandi</button></form>
+    <form id="newPassForm" class="hidden"><div class="field"><label for="resetNewPass">Kata sandi baru</label><input id="resetNewPass" type="password" minlength="8" required></div><div class="field"><label for="resetNewPass2">Ulangi kata sandi</label><input id="resetNewPass2" type="password" minlength="8" required></div><button class="btn" type="submit">Simpan kata sandi</button></form>
     <div class="login-solidarity" id="loginSolidarity"><strong>PEMBELAAN · PERLINDUNGAN · KESEJAHTERAAN</strong><p>Serikat pekerja bukan sekadar tempat berkumpul, melainkan ruang untuk membangun kesadaran, memperkuat persaudaraan, menjaga martabat, serta memperjuangkan hak dan kesejahteraan setiap pekerja.</p><p>Melalui GSPMII PUK SAT CIKOKOL RAYA, kita membangun organisasi yang terbuka, tertib, bertanggung jawab, dan berlandaskan semangat kebersamaan. Setiap anggota memiliki kedudukan, suara, hak, serta tanggung jawab yang patut dihormati. Perjuangan yang kuat tidak lahir dari satu orang, melainkan dari kesadaran dan persatuan seluruh pekerja.</p><p>Portal digital ini hadir sebagai sarana untuk memudahkan administrasi keanggotaan, mengakses kartu identitas digital, memperoleh informasi organisasi, mengikuti agenda, serta mempererat komunikasi antaranggota. Satu ruang digital untuk mendekatkan anggota, memperkuat koordinasi, dan menjaga kesinambungan perjuangan.</p><b>HAK PEKERJA HARUS DIHORMATI. SOLIDARITAS HARUS DIJAGA.</b></div>
   </section>
   <section id="loginPromoBanner" class="login-promo-banner" aria-label="Informasi GSPMII">
@@ -2073,7 +2073,7 @@ $("oldMemberForm").onsubmit=async e=>{
  catch(err){message($("authMsg"),"Pengajuan gagal: "+err.message,true)}finally{btn.disabled=false;btn.textContent="Ajukan Aktivasi Akun";}
 };
 $("resetForm").onsubmit=async e=>{e.preventDefault();let {error}=await db.auth.resetPasswordForEmail($("resetEmail").value.trim(),{redirectTo:location.origin+location.pathname});message($("authMsg"),error?error.message:"Tautan reset diminta. Periksa email dan folder Spam.",!!error)};
-$("newPassForm").onsubmit=async e=>{e.preventDefault();if($("newPass").value.length<8||$("newPass").value!==$("newPass2").value){message($("authMsg"),"Kata sandi harus sama dan minimal 8 karakter.",true);return}let {error}=await db.auth.updateUser({password:$("newPass").value});if(error){message($("authMsg"),error.message,true);return}await db.auth.signOut();auth();message($("authMsg"),"Kata sandi berhasil diubah. Silakan masuk.")};
+$("newPassForm").onsubmit=async e=>{e.preventDefault();if(!/^(?=.*[A-Za-z])(?=.*\d).{8,}$/.test($("resetNewPass").value)||$("resetNewPass").value!==$("resetNewPass2").value){message($("authMsg"),"Kata sandi harus sama, minimal 8 karakter, dan mengandung huruf serta angka.",true);return}let {error}=await db.auth.updateUser({password:$("resetNewPass").value});if(error){message($("authMsg"),error.message,true);return}await db.auth.signOut();auth();message($("authMsg"),"Kata sandi berhasil diubah. Silakan masuk.")};
 $("logout").onclick=async()=>{await secureGspmiiSignOut(true)};
 async function init(){db=window.supabase.createClient(SB,KEY);if(location.hash.includes("type=recovery"))auth("newPassForm");let {data}=await db.auth.getSession();if(data.session){user=data.session.user;await enter()}db.auth.onAuthStateChange((ev,s)=>{if(ev==="PASSWORD_RECOVERY")auth("newPassForm");if(ev==="SIGNED_OUT"){user=me=null;admin=false;auth()}})}
 const _idr=n=>new Intl.NumberFormat("id-ID",{style:"currency",currency:"IDR",maximumFractionDigits:0}).format(Math.round(Number(n)||0));
@@ -2265,6 +2265,69 @@ init().catch(e=>message($("authMsg"),e.message,true));
   };
   if(reduced)draw(0);else raf=requestAnimationFrame(draw);
   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);last=0;}else if(!reduced){last=0;raf=requestAnimationFrame(draw);}});
+})();
+</script>
+<style id="gspmii-password-enhancement-style">
+.gspmii-password-wrap{position:relative;display:flex;align-items:center;width:100%}
+.gspmii-password-wrap>input{width:100%;padding-right:52px!important;box-sizing:border-box}
+.gspmii-password-eye{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:36px;border:1px solid rgba(160,190,220,.22);border-radius:10px;background:rgba(24,48,75,.88);color:#e9f1fb;display:grid;place-items:center;cursor:pointer;font-size:18px;z-index:2}
+.gspmii-password-eye:focus-visible{outline:2px solid #e7c56f;outline-offset:2px}
+#gspmiiPasswordModal{position:fixed;inset:0;z-index:99999;background:rgba(2,8,18,.82);display:flex;align-items:center;justify-content:center;padding:18px}
+#gspmiiPasswordModal.hidden{display:none}
+#gspmiiPasswordModal .gspmii-password-panel{width:min(100%,430px);background:#102238;border:1px solid rgba(220,190,110,.5);border-radius:18px;padding:22px;color:#f4f7fb;box-shadow:0 20px 60px #0009}
+#gspmiiPasswordModal h3{margin:0 0 8px}
+#gspmiiPasswordModal p{font-size:13px;color:#b9c7d8;line-height:1.5}
+#gspmiiPasswordModal .gspmii-password-actions{display:flex;gap:9px;margin-top:15px;flex-wrap:wrap}
+#gspmiiPasswordModal .gspmii-password-actions button{flex:1}
+.gspmii-password-hint{display:block;font-size:12px;color:#9eb0c4;margin-top:6px}
+</style>
+<script id="gspmii-password-enhancement">
+(()=>{
+ const rule=/^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
+ const hint='Minimal 8 karakter, wajib mengandung huruf dan angka.';
+ function addEye(input){
+   if(!input||input.dataset.eyeReady==='1')return;
+   input.dataset.eyeReady='1';
+   const wrap=document.createElement('div');wrap.className='gspmii-password-wrap';
+   input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
+   const btn=document.createElement('button');btn.type='button';btn.className='gspmii-password-eye';btn.textContent='👁';btn.setAttribute('aria-label','Tampilkan kata sandi');btn.setAttribute('aria-pressed','false');
+   btn.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';btn.textContent=show?'🙈':'👁';btn.setAttribute('aria-label',show?'Sembunyikan kata sandi':'Tampilkan kata sandi');btn.setAttribute('aria-pressed',String(show));input.focus({preventScroll:true});});
+   wrap.appendChild(btn);
+ }
+ document.querySelectorAll('input[type="password"]').forEach(addEye);
+ const observer=new MutationObserver(()=>document.querySelectorAll('input[type="password"]').forEach(addEye));
+ observer.observe(document.body,{childList:true,subtree:true});
+ function validatePassword(input){return rule.test(input.value)}
+ ['newMemberForm','oldMemberForm','newPassForm'].forEach(id=>{
+   const form=document.getElementById(id);if(!form)return;
+   form.addEventListener('submit',e=>{
+     const fields=[...form.querySelectorAll('input[type="password"]')];
+     const bad=fields.find(x=>!validatePassword(x));
+     if(bad){e.preventDefault();e.stopImmediatePropagation();alert(hint);bad.focus();return;}
+     const a=fields.find(x=>x.id==='resetNewPass'),b=fields.find(x=>x.id==='resetNewPass2');
+     if(a&&b&&a.value!==b.value){e.preventDefault();e.stopImmediatePropagation();alert('Ulangi kata sandi harus sama.');b.focus();}
+   },true);
+ });
+ // Ganti kata sandi melalui formulir di dalam portal, bukan prompt browser.
+ const setting=document.getElementById('settingPassword');
+ if(setting){
+   let modal=document.getElementById('gspmiiPasswordModal');
+   if(!modal){
+     modal=document.createElement('div');modal.id='gspmiiPasswordModal';modal.className='hidden';modal.innerHTML=`<div class="gspmii-password-panel" role="dialog" aria-modal="true" aria-labelledby="gspmiiPasswordTitle"><h3 id="gspmiiPasswordTitle">Ubah Kata Sandi</h3><p>${hint}</p><form id="gspmiiPasswordChangeForm"><div class="field"><label for="gspmiiNewPassword">Kata sandi baru</label><input id="gspmiiNewPassword" type="password" minlength="8" autocomplete="new-password" required></div><div class="gspmii-password-actions"><button class="btn" type="submit">Simpan Kata Sandi</button><button class="btn alt" type="button" id="gspmiiPasswordCancel">Batal</button></div></form></div>`;
+     document.body.appendChild(modal);addEye(modal.querySelector('input[type="password"]'));
+     modal.querySelector('#gspmiiPasswordCancel').addEventListener('click',()=>modal.classList.add('hidden'));
+     modal.addEventListener('click',e=>{if(e.target===modal)modal.classList.add('hidden')});
+     modal.querySelector('#gspmiiPasswordChangeForm').addEventListener('submit',async e=>{
+       e.preventDefault();const pw=modal.querySelector('#gspmiiNewPassword').value;
+       if(!rule.test(pw)){alert(hint);return;}
+       const submit=modal.querySelector('button[type="submit"]');submit.disabled=true;
+       try{const {error}=await db.auth.updateUser({password:pw});if(error)throw error;alert('Kata sandi berhasil diperbarui.');modal.classList.add('hidden');e.target.reset();}
+       catch(err){alert('Gagal mengubah kata sandi: '+(err.message||err));}
+       finally{submit.disabled=false;}
+     });
+   }
+   setting.onclick=()=>{modal.classList.remove('hidden');const f=modal.querySelector('form');f.reset();modal.querySelector('input').focus();};
+ }
 })();
 </script>
 </body>
